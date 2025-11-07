@@ -34,11 +34,16 @@ SUPABASE_URL = https://thmujhifulhmwpefjxyd.supabase.co
 SUPABASE_ANON_KEY = <your-supabase-anon-key>
 SUPABASE_SERVICE_KEY = <your-supabase-service-role-key>
 
-# M-PESA
+# M-PESA (Complete Configuration)
 MPESA_CONSUMER_KEY = <your-mpesa-consumer-key>
 MPESA_CONSUMER_SECRET = <your-mpesa-consumer-secret>
 MPESA_BUSINESS_SHORT_CODE = 174379
 MPESA_PASS_KEY = <your-mpesa-pass-key>
+MPESA_AUTH_URL = https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials
+MPESA_ONLINEPAYMENT_URL = https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest
+MPESA_ENV = sandbox
+MPESA_BUSINESS_SHORTCODE = 174379
+MPESA_PARTY_B = 174379
 MPESA_CALLBACK_URL = https://your-project-name.railway.app/api/mpesa-callback
 MPESA_TIMEOUT_URL = https://your-project-name.railway.app/api/mpesa-timeout
 
@@ -129,6 +134,15 @@ Should return:
 2. ✅ Use test card: `4242 4242 4242 4242`
 3. ✅ Any future date, any CVC, any ZIP
 
+### 4.4 Test M-PESA Payment
+1. ✅ Go to: https://oumacavin.github.io/tour/payment.html
+2. ✅ Select **M-PESA** payment method
+3. ✅ Enter test phone: `0708101604`
+4. ✅ Enter any amount (e.g., 100)
+5. ✅ Click **"Initiate M-PESA Payment"**
+6. ✅ Check phone for STK push prompt
+7. ✅ Enter M-PESA PIN: `1234` (sandbox default)
+
 ---
 
 ## 🎯 Your Credentials Summary
@@ -161,7 +175,8 @@ Should return:
 - [ ] Gmail app password configured
 - [ ] Contact form sending emails
 - [ ] Stripe test payments working
-- [ ] M-PESA URLs updated
+- [ ] M-PESA test payments working
+- [ ] M-PESA URLs updated with actual Railway URL
 - [ ] Frontend connected to Railway backend
 
 **🎉 You're live! Your Kenya Safari Tours website is now running on Railway!**
