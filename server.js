@@ -34,12 +34,12 @@ app.use(bodyParser.json({ limit: '10mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 
 // Initialize services
-const stripe = Stripe(process.env.STRIPE_SECRET_KEY || '<your-stripe-secret-key>');
+const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const supabase = createClient(
     process.env.SUPABASE_URL || 'https://thmujhifulhmwpefjxyd.supabase.co',
     process.env.SUPABASE_SERVICE_KEY || '<your-supabase-service-role-key>'
 );
-const resend = new Resend(process.env.RESEND_API_KEY || '<your-resend-api-key>');
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Booking data store
 let bookingCounter = 1000;
