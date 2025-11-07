@@ -1,0 +1,91 @@
+# Kenya Safari Tours - Railway Environment Variables
+# Copy and paste these values into Railway Dashboard → Settings → Environment Variables
+
+# ============================================================================
+# SERVER CONFIGURATION
+# ============================================================================
+NODE_ENV=production
+PORT=3000
+
+# ============================================================================
+# STRIPE PAYMENT PROCESSING (TEST MODE)
+# ============================================================================
+# Your actual Stripe test keys - no business verification required
+STRIPE_PUBLISHABLE_KEY=pk_test_51SQlePFl1uXcWbBh3uPz4Nd51YZqQxVX6u5et2rDj1U4N4MQiPiqgSLp4GvVvEwI0gvQR5GfAOrF6ZGfElrRw3DA00CPuA3w48
+STRIPE_SECRET_KEY=<your-stripe-secret-key>
+
+# ============================================================================
+# RESEND EMAIL SERVICE (FREE TIER)
+# ============================================================================
+# Your actual Resend API key - 3,000 emails/month free
+RESEND_API_KEY=<your-resend-api-key>
+
+# ============================================================================
+# SUPABASE DATABASE
+# ============================================================================
+# Your Supabase project credentials
+SUPABASE_URL=https://thmujhifulhmwpefjxyd.supabase.co
+SUPABASE_ANON_KEY=<your-supabase-anon-key>
+SUPABASE_SERVICE_KEY=<your-supabase-service-role-key>
+DATABASE_PASSWORD=<your-database-password>
+
+# ============================================================================
+# M-PESA MOBILE PAYMENTS (SAFARICOM)
+# ============================================================================
+# Your M-PESA API credentials
+MPESA_CONSUMER_KEY=<your-mpesa-consumer-key>
+MPESA_CONSUMER_SECRET=<your-mpesa-consumer-secret>
+MPESA_BUSINESS_SHORT_CODE=174379
+MPESA_PASS_KEY=<your-mpesa-pass-key>
+
+# ⚠️ IMPORTANT: Update these URLs after deployment
+# Replace 'your-project-name' with your actual Railway project name
+MPESA_CALLBACK_URL=https://your-project-name.railway.app/api/mpesa-callback
+MPESA_TIMEOUT_URL=https://your-project-name.railway.app/api/mpesa-timeout
+
+# ============================================================================
+# SECURITY & CORS
+# ============================================================================
+# JWT secret for authentication
+JWT_SECRET=<your-jwt-secret>
+
+# CORS origin for your GitHub Pages frontend
+CORS_ORIGIN=https://oumacavin.github.io
+
+# ============================================================================
+# SMTP EMAIL ALTERNATIVE (GMAIL)
+# ============================================================================
+# Gmail SMTP configuration - requires app password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=cavin.otieno012@gmail.com
+SMTP_PASS=your_gmail_app_password_here
+FROM_EMAIL=cavin.otieno012@gmail.com
+FROM_NAME=Kenya Safari Tours
+
+# ============================================================================
+# BUSINESS INFORMATION
+# ============================================================================
+BUSINESS_NAME=Kenya Safari Tours
+BUSINESS_EMAIL=cavin.otieno012@gmail.com
+BUSINESS_PHONE=+254708101604
+BUSINESS_ADDRESS=Westlands Business Park, Ring Road, P.O. Box 12345-00100, Nairobi, Kenya
+
+# ============================================================================
+# PAYMENT CONFIGURATION
+# ============================================================================
+CURRENCY_KES=kes
+CURRENCY_USD=usd
+CURRENCY_EUR=eur
+
+# ============================================================================
+# SETUP INSTRUCTIONS
+# ============================================================================
+# 1. Copy all values above (except the comments)
+# 2. Go to Railway Dashboard → Your Project → Settings → Environment Variables
+# 3. Add each variable one by one using "Add Variable" button
+# 4. Wait for deployment to complete
+# 5. Update M-PESA callback URLs with your actual Railway URL
+# 6. Generate Gmail app password and update SMTP_PASS
+# 7. Test the health endpoint: https://your-project-name.railway.app/api/health
+# ============================================================================
