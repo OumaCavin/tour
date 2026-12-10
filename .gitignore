@@ -908,3 +908,16 @@
 # This allows outer git to track inner repo files while preserving inner git history
 **/.git_backup_by_agent
 **/.git_backup_by_agent/
+
+# Deployment artefacts that must stay versioned
+# The generic rules above would otherwise exclude the container build,
+# the dependency lockfile and the database setup script.
+!**/Dockerfile
+!**/Dockerfile.*
+!**/.dockerignore
+!**/docker-compose.yml
+!**/docker-compose.*.yml
+!**/package-lock.json
+!**/package-lock.*.json
+!**/database-setup.sql
+!**/supabase-setup.sql
