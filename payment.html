@@ -168,6 +168,7 @@
                     
                     <div class="payment-card p-4" data-aos="fade-up" data-aos-delay="400">
                         <form id="paymentForm">
+                            <div id="paymentNotice" class="alert alert-warning d-none" role="alert"></div>
                             <!-- Booking Summary -->
                             <div class="payment-summary mb-4">
                                 <h4 class="mb-3">Booking Summary</h4>
@@ -284,7 +285,7 @@
                                     </ol>
                                 </div>
                                 <div class="text-center">
-                                    <button type="button" class="btn mpesa-button btn-lg" onclick="initiateMpesaPayment()">
+                                    <button type="button" class="btn mpesa-button btn-lg" id="mpesaPaymentButton" onclick="initiateMpesaPayment(this)">
                                         <i class="fas fa-mobile-alt me-2"></i>Initiate M-PESA Payment
                                     </button>
                                 </div>
@@ -416,115 +417,252 @@
             }
         }
 
-        // M-PESA Payment
-        async function initiateMpesaPayment() {
-            const button = event.target;
-            const originalText = button.innerHTML;
-            
-            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
-            button.disabled = true;
-            
+        // Booking state, filled from the enquiry that was submitted
+        const booking = {
+            bookingId: '',
+            packageSlug: '',
+            packageName: '',
+            guests: 1,
+            amount: 0,
+            currency: 'kes'
+        };
+
+        // Format an amount given in the smallest currency unit
+        function formatAmount(amount) {
+            const value = (Number(amount) || 0) / 100;
+            return 'KSh ' + value.toLocaleString('en-KE');
+        }
+
+        // Show a message above the payment form
+        function showPaymentNotice(message, isError) {
+            const notice = document.getElementById('paymentNotice');
+            if (!notice) return;
+            notice.textContent = message;
+            notice.classList.remove('d-none', 'alert-warning', 'alert-danger');
+            notice.classList.add(isError ? 'alert-danger' : 'alert-warning');
+        }
+
+        // Call the payment service
+        async function postToApi(endpoint, payload) {
+            if (!window.API_CONFIG || !window.API_CONFIG.IS_CONFIGURED) {
+                throw new Error('The payment service is not configured yet. Please contact us on cavin.otieno012@gmail.com or +254708101604.');
+            }
+
+            const response = await fetch(window.API_CONFIG.BASE_URL + endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            let result;
             try {
-                // Simulate M-PESA payment processing
-                await new Promise(resolve => setTimeout(resolve, 2000));
-                
-                // In real implementation, you would call your M-PESA API here
-                alert('M-PESA payment initiated! Please check your phone for the payment prompt.');
-                
-                // Reset button
-                button.innerHTML = originalText;
-                button.disabled = false;
-                
+                result = await response.json();
+            } catch (err) {
+                throw new Error('The payment service did not respond correctly.');
+            }
+
+            if (!response.ok || result.error) {
+                throw new Error(result.message || result.error || 'The payment could not be processed.');
+            }
+
+            return result;
+        }
+
+        // Build the link to the confirmation page
+        function confirmationUrl(amount, method) {
+            const params = new URLSearchParams({
+                booking_id: booking.bookingId,
+                amount: formatAmount(amount),
+                package: booking.packageName,
+                payment: method
+            });
+            return 'confirmation.html?' + params.toString();
+        }
+
+        // M-PESA Payment
+        async function initiateMpesaPayment(button) {
+            const originalText = button ? button.innerHTML : '';
+            if (button) {
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                button.disabled = true;
+            }
+
+            try {
+                const result = await postToApi(window.API_CONFIG.ENDPOINTS.MPESA_PAYMENT, {
+                    phoneNumber: document.getElementById('customerPhone').value.trim(),
+                    packageSlug: booking.packageSlug,
+                    guests: booking.guests,
+                    bookingId: booking.bookingId,
+                    customerInfo: {
+                        name: document.getElementById('customerName').value.trim(),
+                        email: document.getElementById('customerEmail').value.trim(),
+                        phone: document.getElementById('customerPhone').value.trim()
+                    }
+                });
+
+                window.location.href = confirmationUrl(result.amount || booking.amount, 'mpesa');
             } catch (error) {
                 console.error('M-PESA payment error:', error);
-                alert('Payment failed. Please try again.');
-                button.innerHTML = originalText;
-                button.disabled = false;
+                alert('Payment failed: ' + error.message);
+                if (button) {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
             }
         }
 
         // Payment form submission
         document.getElementById('paymentForm').addEventListener('submit', async function(event) {
             event.preventDefault();
-            
+
             const submitButton = document.getElementById('paymentButton');
             const originalText = submitButton.innerHTML;
-            
+
+            const activeCard = document.querySelector('.payment-method-card.active');
+            if (!activeCard) {
+                alert('Please select a payment method');
+                return;
+            }
+
+            const paymentMethod = activeCard.dataset.method;
+
             submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing Payment...';
             submitButton.disabled = true;
-            
+
             try {
-                // Get selected payment method
-                const activeCard = document.querySelector('.payment-method-card.active');
-                if (!activeCard) {
-                    throw new Error('Please select a payment method');
+                if (paymentMethod === 'bank') {
+                    // A bank transfer is confirmed by the team once the
+                    // payment reaches the account.
+                    window.location.href = confirmationUrl(booking.amount, 'bank');
+                    return;
                 }
-                
-                const paymentMethod = activeCard.dataset.method;
-                const formData = new FormData(this);
-                
-                if (paymentMethod === 'card') {
-                    // Process Stripe payment
-                    const { error, paymentMethod: stripePaymentMethod } = await stripe.createPaymentMethod({
-                        type: 'card',
-                        card: cardElement,
-                        billing_details: {
-                            name: formData.get('customer_name'),
-                            email: formData.get('customer_email'),
-                            phone: formData.get('customer_phone'),
-                        },
-                    });
-                    
-                    if (error) {
-                        throw new Error(error.message);
+
+                if (paymentMethod === 'mpesa') {
+                    await initiateMpesaPayment(null);
+                    return;
+                }
+
+                const customerInfo = {
+                    name: document.getElementById('customerName').value.trim(),
+                    email: document.getElementById('customerEmail').value.trim(),
+                    phone: document.getElementById('customerPhone').value.trim()
+                };
+
+                if (!cardElement) {
+                    throw new Error('The card form is still loading. Please wait a moment and try again.');
+                }
+
+                const { error, paymentMethod: stripePaymentMethod } = await stripe.createPaymentMethod({
+                    type: 'card',
+                    card: cardElement,
+                    billing_details: {
+                        name: customerInfo.name,
+                        email: customerInfo.email,
+                        phone: customerInfo.phone
                     }
-                    
-                    // In real implementation, send payment method to your backend
-                    console.log('Payment method created:', stripePaymentMethod);
-                    
-                } else if (paymentMethod === 'mpesa') {
-                    // Process M-PESA payment
-                    console.log('Processing M-PESA payment...');
-                    
-                } else if (paymentMethod === 'bank') {
-                    // Bank transfer - no processing needed
-                    console.log('Bank transfer selected');
+                });
+
+                if (error) {
+                    throw new Error(error.message);
                 }
-                
-                // Simulate payment processing
-                await new Promise(resolve => setTimeout(resolve, 2000));
-                
-                // Show success
-                alert('Payment processed successfully! You will receive a confirmation email shortly.');
-                
-                // Redirect to confirmation page
-                window.location.href = 'confirmation.html';
-                
+
+                const result = await postToApi(window.API_CONFIG.ENDPOINTS.STRIPE_PAYMENT, {
+                    paymentMethodId: stripePaymentMethod.id,
+                    packageSlug: booking.packageSlug,
+                    guests: booking.guests,
+                    bookingId: booking.bookingId,
+                    customerInfo: customerInfo
+                });
+
+                if (result.success) {
+                    window.location.href = confirmationUrl(result.amount, 'card');
+                    return;
+                }
+
+                if (result.status === 'requires_action' && result.client_secret) {
+                    // The customer still has to authenticate, for example with
+                    // 3-D Secure. Stripe.js completes the payment for us.
+                    const confirmation = await stripe.confirmCardPayment(result.client_secret);
+                    if (confirmation.error) {
+                        throw new Error(confirmation.error.message);
+                    }
+
+                    window.location.href = confirmationUrl(result.amount, 'card');
+                    return;
+                }
+
+                throw new Error(result.message || 'The payment could not be completed.');
+
             } catch (error) {
                 console.error('Payment error:', error);
                 alert('Payment failed: ' + error.message);
-                
-                // Reset button
                 submitButton.innerHTML = originalText;
                 submitButton.disabled = false;
             }
         });
 
-        // Get URL parameters to populate form
-        document.addEventListener('DOMContentLoaded', function() {
+        // Read the enquiry details and load the published price
+        document.addEventListener('DOMContentLoaded', async function() {
             const urlParams = new URLSearchParams(window.location.search);
-            
-            if (urlParams.get('package')) {
-                document.getElementById('packageName').textContent = urlParams.get('package');
-            }
-            if (urlParams.get('guests')) {
-                document.getElementById('guestCount').textContent = urlParams.get('guests') + ' People';
-            }
+
+            booking.bookingId = urlParams.get('booking_id') || '';
+            booking.packageSlug = urlParams.get('package') || '';
+            booking.guests = parseInt(urlParams.get('guests'), 10) || 1;
+
             if (urlParams.get('date')) {
                 document.getElementById('travelDate').textContent = urlParams.get('date');
             }
-            if (urlParams.get('amount')) {
-                document.getElementById('totalAmount').textContent = urlParams.get('amount');
+            if (urlParams.get('email')) {
+                document.getElementById('customerEmail').value = urlParams.get('email');
+            }
+            if (urlParams.get('phone')) {
+                document.getElementById('customerPhone').value = urlParams.get('phone');
+            }
+            if (urlParams.get('name')) {
+                document.getElementById('customerName').value = urlParams.get('name');
+            }
+
+            if (!booking.bookingId) {
+                document.getElementById('paymentButton').disabled = true;
+                document.getElementById('paymentButton').innerHTML = 'Start from the enquiry form';
+                showPaymentNotice('This page is opened from the enquiry form, which creates the booking reference that the payment is matched to.', true);
+                return;
+            }
+
+            if (!window.API_CONFIG || !window.API_CONFIG.IS_CONFIGURED) {
+                document.getElementById('totalAmount').textContent = 'Not available';
+                document.getElementById('paymentButton').disabled = true;
+                showPaymentNotice('The payment service is not configured yet. Please contact us on cavin.otieno012@gmail.com or +254708101604.', true);
+                return;
+            }
+
+            // The price always comes from the service, never from the browser
+            try {
+                const quoteUrl = window.API_CONFIG.BASE_URL + window.API_CONFIG.ENDPOINTS.QUOTE +
+                    '?packageSlug=' + encodeURIComponent(booking.packageSlug) +
+                    '&guests=' + encodeURIComponent(booking.guests);
+
+                const response = await fetch(quoteUrl);
+                const quote = await response.json();
+
+                if (!response.ok || !quote.success) {
+                    document.getElementById('totalAmount').textContent = 'Not available';
+                    document.getElementById('paymentButton').disabled = true;
+                    showPaymentNotice('This package is not available for online payment. Please contact us for a quote.', true);
+                    return;
+                }
+
+                booking.amount = quote.amount;
+                booking.currency = quote.currency;
+                booking.packageName = quote.package;
+                document.getElementById('packageName').textContent = quote.package;
+                document.getElementById('guestCount').textContent = quote.guests + ' People';
+                document.getElementById('totalAmount').textContent = formatAmount(quote.amount);
+            } catch (err) {
+                console.error('Quote request failed:', err);
+                document.getElementById('totalAmount').textContent = 'Not available';
+                document.getElementById('paymentButton').disabled = true;
+                showPaymentNotice('The price could not be loaded. Please check your connection or contact us.', true);
             }
         });
     </script>

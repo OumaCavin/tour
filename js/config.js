@@ -37,16 +37,14 @@ window.API_CONFIG = {
   PAYMENT_MODE: 'test',
   
   // API Endpoints
+  // These paths match the routes registered in server.js.
   ENDPOINTS: {
     HEALTH: '/api/health',
     CONTACT: '/api/contact',
-    CREATE_PAYMENT_INTENT: '/api/create-payment-intent',
-    MPESA_PAYMENT: '/api/mpesa-payment',
-    MPESA_CALBACK: '/api/mpesa-callback',
-    MPESA_TIMEOUT: '/api/mpesa-timeout',
-    SEND_CONFIRMATION: '/api/send-confirmation',
-    GET_BOOKING: '/api/booking',
-    TEST_EMAIL: '/api/test-email'
+    QUOTE: '/api/quote',
+    STRIPE_PAYMENT: '/api/payment/stripe',
+    MPESA_PAYMENT: '/api/payment/mpesa',
+    STRIPE_WEBHOOK: '/api/webhooks/stripe'
   },
   
   // Email Configuration (Free Tier - No Domain Required)
@@ -79,6 +77,13 @@ if (window.location.hostname === 'localhost' || window.location.hostname === '12
   // Use Railway URL for production - UPDATE THIS AFTER RAILWAY DEPLOYMENT
   // Example: window.API_CONFIG.BASE_URL = 'https://safari-tours-backend.railway.app';
 }
+
+// The payment service is only reachable once BASE_URL points at a running
+// deployment. Pages check this before they try to take a payment.
+window.API_CONFIG.IS_CONFIGURED =
+    Boolean(window.API_CONFIG.BASE_URL) &&
+    !window.API_CONFIG.BASE_URL.includes('your-project-name') &&
+    window.API_CONFIG.BASE_URL.startsWith('http');
 
 // Auto-initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {

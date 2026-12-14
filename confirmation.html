@@ -166,14 +166,20 @@
         document.addEventListener('DOMContentLoaded', function() {
             const urlParams = new URLSearchParams(window.location.search);
             
-            // Generate booking ID
-            const now = new Date();
-            const bookingId = 'KST-' + now.getFullYear() + 
-                            String(now.getMonth() + 1).padStart(2, '0') + 
-                            String(now.getDate()).padStart(2, '0') + 
-                            String(now.getHours()).padStart(2, '0') + 
-                            String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('bookingId').textContent = bookingId;
+            // The booking reference is issued by the enquiry service and
+            // handed over by the payment page. It is only generated locally
+            // when the page is opened on its own.
+            const bookingId = urlParams.get('booking_id');
+            if (bookingId) {
+                document.getElementById('bookingId').textContent = bookingId;
+            } else {
+                const now = new Date();
+                document.getElementById('bookingId').textContent = 'KST-' + now.getFullYear() +
+                    String(now.getMonth() + 1).padStart(2, '0') +
+                    String(now.getDate()).padStart(2, '0') +
+                    String(now.getHours()).padStart(2, '0') +
+                    String(now.getMinutes()).padStart(2, '0');
+            }
             
             if (urlParams.get('date')) {
                 document.getElementById('confirmDate').textContent = urlParams.get('date');

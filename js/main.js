@@ -175,46 +175,15 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             
             if (isValid) {
-                const formData = new FormData(form);
-                const data = Object.fromEntries(formData.entries());
-                
-                // Check if payment is included
-                if (data.include_payment) {
-                    // Show payment button
-                    const submitBtn = form.querySelector('#submitBtn');
-                    const paymentBtn = form.querySelector('#proceedPaymentBtn');
-                    
-                    if (submitBtn && paymentBtn) {
-                        submitBtn.style.display = 'none';
-                        paymentBtn.style.display = 'inline-block';
-                        showAlert('Form submitted! Now proceed to payment to complete your booking.', 'success');
-                    }
-                } else {
-                    // Submit form data to backend
-                    submitFormData(form);
-                }
+                // The enquiry is always sent to the service. When the customer
+                // asked to pay straight away, the booking reference that comes
+                // back is handed to the payment page.
+                submitFormData(form);
             } else {
                 showAlert('Please fill in all required fields and ensure dates are in the future.', 'error');
             }
         });
     });
-
-    // Show payment button when checkbox is checked
-    const includePaymentCheckbox = document.getElementById('includePayment');
-    if (includePaymentCheckbox) {
-        includePaymentCheckbox.addEventListener('change', function() {
-            const submitBtn = document.getElementById('submitBtn');
-            const paymentBtn = document.getElementById('proceedPaymentBtn');
-            
-            if (this.checked && submitBtn && paymentBtn) {
-                submitBtn.style.display = 'none';
-                paymentBtn.style.display = 'inline-block';
-            } else if (submitBtn && paymentBtn) {
-                submitBtn.style.display = 'inline-block';
-                paymentBtn.style.display = 'none';
-            }
-        });
-    }
 
     // Enhanced dropdown selection feedback
     const dropdowns = document.querySelectorAll('select.form-select');
@@ -291,37 +260,27 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 const result = await response.json();
                 
-                if (response.ok && result.success) {
-                    showAlert(`Thank you! Your message has been sent successfully. Booking ID: ${result.booking_id}`, 'success');
-                    form.reset();
-                    
-                    // Hide payment button if it was shown
-                    const paymentBtn = form.querySelector('#proceedPaymentBtn');
-                    const submitBtn = form.querySelector('#submitBtn');
-                    if (paymentBtn && submitBtn) {
-                        paymentBtn.style.display = 'none';
-                        submitBtn.style.display = 'inline-block';
-                    }
-                } else {
+                if (!response.ok || !result.success) {
                     throw new Error(result.error || 'Failed to submit form');
                 }
-            } else {
-                // Fallback for when backend is not available
-                await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate network delay
-                
-                // Generate a booking ID for display
-                const bookingId = 'KT' + Date.now().toString().slice(-6);
-                
-                showAlert(`Thank you! Your message has been recorded. Booking ID: ${bookingId}. The backend will be available soon. Please also contact us directly at cavin.otieno012@gmail.com or +254708101604.`, 'success');
-                form.reset();
-                
-                // Hide payment button if it was shown
-                const paymentBtn = form.querySelector('#proceedPaymentBtn');
-                const submitBtn = form.querySelector('#submitBtn');
-                if (paymentBtn && submitBtn) {
-                    paymentBtn.style.display = 'none';
-                    submitBtn.style.display = 'inline-block';
+
+                showAlert(`Thank you! Your message has been sent successfully. Booking ID: ${result.booking_id}`, 'success');
+
+                if (data.include_payment) {
+                    // Continue to the payment page with the booking reference
+                    // that the service issued, so the payment can be matched
+                    // to the enquiry that was stored.
+                    proceedToPayment(result.booking_id, data);
+                    return;
                 }
+
+                form.reset();
+            } else {
+                // The enquiry service is not configured yet, so nothing was
+                // stored. The customer is told how to reach the team directly
+                // instead of being shown a booking reference that does not
+                // exist.
+                showAlert('The enquiry service is not available at the moment. Please email cavin.otieno012@gmail.com or call +254708101604 and we will take your booking.', 'error');
             }
             
             // Reset button
@@ -339,50 +298,21 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Proceed to payment
-    function proceedToPayment() {
-        const form = document.getElementById('contactForm');
-        const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
-        
-        // Build payment URL with parameters
+    // Continue to the payment page
+    // The booking reference comes from the enquiry service, so the payment
+    // can be matched to the enquiry that was stored.
+    function proceedToPayment(bookingId, data) {
         const params = new URLSearchParams({
-            package: data.package || 'Custom Safari Package',
-            guests: data.group_size || '2',
+            booking_id: bookingId,
+            package: data.package || '',
+            guests: data.group_size || '1',
             date: data.preferred_date || '',
-            amount: calculateAmount(data.package, data.group_size),
-            email: data.email,
-            phone: data.phone,
-            bookingId: generateBookingId()
+            email: data.email || '',
+            phone: data.phone || '',
+            name: `${data.first_name || ''} ${data.last_name || ''}`.trim()
         });
-        
-        // Redirect to payment page
+
         window.location.href = `payment.html?${params.toString()}`;
-    }
-
-    // Calculate amount based on package and guests
-    function calculateAmount(package, guests) {
-        const basePrice = {
-            'budget': 35000,
-            'standard': 55000,
-            'premium': 85000,
-            'luxury': 120000
-        };
-        
-        const price = basePrice[package] || 55000;
-        const guestCount = parseInt(guests) || 2;
-        
-        return `KSh ${(price * guestCount).toLocaleString()}`;
-    }
-
-    // Generate booking ID
-    function generateBookingId() {
-        const now = new Date();
-        return 'KST-' + now.getFullYear() + 
-               String(now.getMonth() + 1).padStart(2, '0') + 
-               String(now.getDate()).padStart(2, '0') + 
-               String(now.getHours()).padStart(2, '0') + 
-               String(now.getMinutes()).padStart(2, '0');
     }
 
     // Show alert messages

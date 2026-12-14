@@ -921,3 +921,4 @@
 !**/package-lock.*.json
 !**/database-setup.sql
 !**/supabase-setup.sql
+!**/supabase-migration-payment.sql
