@@ -79,8 +79,8 @@ without notice. Vercel Pro is $20 a month. Cloudflare has no commercial
 restriction and no cost.
 
 The build is not tied to any host. The build script writes to `dist/`, which
-Vercel, Cloudflare Pages and Netlify all accept. The `vercel.json` file is
-kept, so the same build works on Vercel if the project moves to a paid team.
+Vercel, Cloudflare Pages and Netlify all accept. The site is published to
+Vercel as well, see `documents/VERCEL_DEPLOYMENT.md` for that setup.
 
 ## Cloudflare Pages instead
 
