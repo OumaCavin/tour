@@ -193,18 +193,50 @@ html {
     margin: 0 auto;
 }
 
+/* The dropdown controls sit on light cards as well as on dark sections,
+   so they use the same opaque background and readable text as the text
+   inputs. The arrow is set explicitly, because the shorthand background
+   property removes the one the framework adds. Without it the control looks
+   like an empty text box and the chosen value cannot be seen. */
 .form-select {
-    padding: 1rem;
+    padding: 1rem 3.25rem 1rem 1.25rem;
     border-radius: 50px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--white);
+    border: 1px solid #ced4da;
+    background-color: var(--white);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%232F4F4F' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1.5rem center;
+    background-size: 14px 14px;
+    color: var(--text-color);
     font-size: 1.1rem;
-    backdrop-filter: blur(10px);
 }
 
 .form-select option {
-    color: var(--dark-color);
+    background-color: var(--white);
+    color: var(--text-color);
+}
+
+.form-select:disabled {
+    background-color: #e9ecef;
+    color: var(--text-light);
+}
+
+/* A multiple select is a list box rather than a dropdown, so it carries no
+   arrow and needs the room to show the choices. */
+.form-select[multiple] {
+    background-image: none;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    min-height: 9rem;
+    overflow-y: auto;
+}
+
+.form-select.is-invalid {
+    border-color: #dc3545;
+}
+
+.form-select.is-valid {
+    border-color: #198754;
 }
 
 /* Buttons */
