@@ -1,15 +1,62 @@
-# Cloudflare Pages Deployment
+# Cloudflare Deployment
 
-The website is deployed to Cloudflare Pages. The payment service stays on
-Railway, so this deployment covers the static site only.
+The website is deployed to Cloudflare. The payment service stays on Railway, so
+this deployment covers the static site only.
+
+## The build settings
+
+The project is a Cloudflare Worker that serves the static site.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `node build-site.js && node verify-site.js` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+| Production branch | `master` |
+
+The build command assembles the published site into `dist/`. The deploy
+command hands that folder to Wrangler, which uploads it as the static assets of
+the Worker. The `wrangler.toml` file in the repository root tells Wrangler
+where the assets are:
+
+```toml
+name = "kenya-safari-tours"
+compatibility_date = "2026-12-14"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+```
+
+There is no Worker script, so the assets are served directly and the assets
+binding is left out.
+
+* `not_found_handling = "404-page"` serves `404.html` with a 404 status for a
+  request that matches no file.
+* `html_handling = "auto-trailing-slash"` serves the individual page files
+  without a redirect. The pages link to each other with `about.html` and load
+  images with `images/`, so a redirect to `/about/` would break those
+  relative paths.
+
+## Why the first build failed
+
+The build stopped at `uv sync` with a connection error against
+`mirrors.cloud.aliyuncs.com`. The repository root carried a `pyproject.toml`
+belonging to the Python helper scripts, so the build system installed the
+Python dependencies as well, and the package index it points at is not
+reachable from the build environment.
+
+That file now lives in `documents/`, next to the scripts that use it. The
+build only installs the npm dependencies.
 
 ## The plan and what it costs
 
-Cloudflare Pages is free for this site and its terms allow commercial use.
-The free plan covers up to 100 projects, unlimited bandwidth, 500 builds a
-month, one build at a time, 20,000 files per site, 25 MiB per file and 100
-custom domains per project. The site uses 66 files, the largest is 1.2 MB, and
-a build runs in a few seconds.
+Cloudflare is free for this site and its terms allow commercial use. The free
+plan covers up to 100 projects, unlimited bandwidth, 500 builds a month, one
+build at a time, 20,000 files per site, 25 MiB per file and 100 custom domains
+per project. The site uses 66 files, the largest is 1.2 MB, and a build runs
+in a few seconds.
 
 One clause of the Cloudflare terms is worth knowing about. Section 2.2.1(h)
 bars processing or collecting credit card information on a property that
@@ -18,7 +65,7 @@ into the Stripe.js frame, goes straight to Stripe and never reaches this site
 or Cloudflare. The site only sends the resulting payment method identifier to
 the payment service.
 
-## Why this host and not Vercel
+## Why not Vercel
 
 The Vercel Hobby plan is not available for this site. Section 4 of the Vercel
 Terms of Service, last updated 19 October 2026, reads:
@@ -28,12 +75,28 @@ Terms of Service, last updated 19 October 2026, reads:
 
 The site advertises paid safari packages and takes payments, which is
 commercial use, and the same section lets Vercel disable a Hobby project
-without notice. Vercel Pro is $20 a month. Cloudflare Pages has no commercial
+without notice. Vercel Pro is $20 a month. Cloudflare has no commercial
 restriction and no cost.
 
 The build is not tied to any host. The build script writes to `dist/`, which
 Vercel, Cloudflare Pages and Netlify all accept. The `vercel.json` file is
 kept, so the same build works on Vercel if the project moves to a paid team.
+
+## Cloudflare Pages instead
+
+Pages serves a static folder without a Worker. Use a separate Pages project
+with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | None |
+| Build command | `node build-site.js && node verify-site.js` |
+| Build output directory | `dist` |
+| Root directory | `/` |
+| Production branch | `master` |
+
+Add the environment variable `NODE_VERSION` set to `20`. The `_headers`
+file and the link check work the same way on both.
 
 ## What is published
 
@@ -65,29 +128,6 @@ in it is generated during the build: the origin of the payment service is read
 from `js/config.js`, so the browser allows the pages to reach it. Until that
 origin is configured, any https endpoint is allowed for the API calls.
 
-## Connecting the repository
-
-1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) and create a
-   Pages project.
-2. Connect the GitHub repository `OumaCavin/tour`.
-3. Use these build settings:
-
-   | Setting | Value |
-   | --- | --- |
-   | Framework preset | None |
-   | Build command | `node build-site.js && node verify-site.js` |
-   | Build output directory | `dist` |
-   | Root directory | `/` |
-   | Production branch | `master` |
-
-4. Add the environment variable `NODE_VERSION` set to `20`.
-5. Deploy. The project gets a URL such as
-   `https://kenya-safari-tours.pages.dev`.
-
-The npm dependencies are installed during the build because `package.json`
-is also the manifest of the payment service. The static build needs none of
-them, and the install is cached after the first build.
-
 ## Connecting the payment service
 
 The pages call the payment service at `BASE_URL` in `js/config.js`. Point it
@@ -103,11 +143,11 @@ no relative `/api/` calls and no hardcoded API domains. The only
 `localhost` value is the development branch, which applies when the page
 itself is served from localhost.
 
-The service only accepts requests from an allowed origin. Add the Pages
+The service only accepts requests from an allowed origin. Add the Cloudflare
 domain to `CORS_ORIGIN` on Railway, a comma separated list:
 
 ```
-CORS_ORIGIN=https://oumacavin.github.io,https://<your-project>.pages.dev
+CORS_ORIGIN=https://oumacavin.github.io,https://<your-worker-domain>
 ```
 
 Without that the browser blocks the request even though the service is up.
@@ -123,7 +163,7 @@ M-PESA      ->  https://<your-railway-domain>/api/payment/mpesa
 ```
 
 The webhook secret, the Stripe secret key, the Resend key and the Supabase
-credentials stay in Railway. The Pages project needs none of them.
+credentials stay in Railway. The Cloudflare project needs none of them.
 
 ## A custom domain
 
@@ -135,8 +175,9 @@ resolves and the site is confirmed, then point the domain at Cloudflare.
 ## Deploying from the command line
 
 ```bash
-npm install -g wrangler
-npx wrangler pages deploy dist --project-name kenya-safari-tours
+npm install
+node build-site.js && node verify-site.js
+npx wrangler deploy
 ```
 
 ## The GitHub Pages deployment
@@ -144,3 +185,12 @@ npx wrangler pages deploy dist --project-name kenya-safari-tours
 The site files stay in the repository root, so GitHub Pages keeps working from
 the same branch. Nothing about the GitHub Pages setup is removed by this
 deployment.
+
+## A note on the dependencies
+
+`npm audit` reports four moderate severity advisories. They sit in the
+`glob` and `minimatch` packages, reached through the react-email renderer
+that the Resend SDK depends on. The vulnerable behaviour is a denial of
+service through a glob pattern that a caller controls, and this service never
+passes one. `npm audit fix` cannot resolve them without a breaking change
+to a direct dependency, so they are left as they are.

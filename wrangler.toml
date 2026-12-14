@@ -1,0 +1,18 @@
+# Cloudflare Workers configuration for the static site.
+#
+# The build command assembles the published site into dist/, and this Worker
+# serves those files. There is no Worker script, so the assets are served
+# directly and the assets binding is left out.
+
+name = "kenya-safari-tours"
+compatibility_date = "2026-12-14"
+
+[assets]
+directory = "./dist"
+
+# Serve the 404 page for a request that matches no file
+not_found_handling = "404-page"
+
+# Serve the individual page files without a trailing slash redirect, so the
+# relative image paths on the pages keep working
+html_handling = "auto-trailing-slash"
