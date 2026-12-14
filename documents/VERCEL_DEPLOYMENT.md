@@ -87,7 +87,7 @@ The service only accepts requests from an allowed origin. Add every domain
 that serves the site to `CORS_ORIGIN` on Railway, a comma separated list:
 
 ```
-CORS_ORIGIN=https://oumacavin.github.io,https://tour-kappa-lac.vercel.app,https://kenya-safari-tours.cavin-otieno012.workers.dev
+CORS_ORIGIN=https://oumacavin.github.io,https://tour-kappa-lac.vercel.app,https://kenya-safari-tours.pages.dev,https://kenya-safari-tours.cavin-otieno012.workers.dev
 ```
 
 Without that the browser blocks the request even though the service is up.

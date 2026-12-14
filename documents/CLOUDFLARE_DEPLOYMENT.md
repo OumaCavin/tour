@@ -82,18 +82,39 @@ The build is not tied to any host. The build script writes to `dist/`, which
 Vercel, Cloudflare Pages and Netlify all accept. The site is published to
 Vercel as well, see `documents/VERCEL_DEPLOYMENT.md` for that setup.
 
-## Cloudflare Pages instead
+## Cloudflare Pages
 
-Pages serves a static folder without a Worker. Use a separate Pages project
-with these settings:
+Pages serves a static folder without a Worker, and the address has no account
+prefix in it. A project named `kenya-safari-tours` is served from
+`kenya-safari-tours.pages.dev`.
+
+Create a Pages project with these settings:
 
 | Setting | Value |
 | --- | --- |
+| Project name | `kenya-safari-tours` |
 | Framework preset | None |
 | Build command | `node build-site.js && node verify-site.js` |
 | Build output directory | `dist` |
 | Root directory | `/` |
 | Production branch | `master` |
+
+Add the environment variable `NODE_VERSION` set to `20`. The `_headers` file,
+the content security policy and the link check all work the same way on both.
+
+To deploy from the command line instead of the dashboard:
+
+```bash
+npm run deploy:pages
+```
+
+### Moving off the Worker address
+
+Keep the Worker until the Pages address is confirmed. Once the site is live on
+`kenya-safari-tours.pages.dev`, the Worker project can be deleted from the
+Cloudflare dashboard and `npm run deploy:worker` stops being used.
+
+While both are live, add both addresses to `CORS_ORIGIN` on Railway.
 
 Add the environment variable `NODE_VERSION` set to `20`. The `_headers`
 file and the link check work the same way on both.
