@@ -928,3 +928,6 @@
 
 # Local Wrangler state
 .wrangler/
+
+# The published website lives in public/ and must stay tracked
+!**/public/
