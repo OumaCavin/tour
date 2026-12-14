@@ -128,7 +128,7 @@ MPESA_CALLBACK_URL=https://your-project-name.railway.app/api/mpesa-callback
 ### Step 5: Update Frontend Configuration
 
 1. **Create Environment Config File**
-   - Create `js/config.js` in your project:
+   - Create `public/js/config.js` in your project:
    ```javascript
    // API Configuration
    window.API_CONFIG = {

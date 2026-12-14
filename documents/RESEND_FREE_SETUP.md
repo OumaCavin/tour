@@ -82,7 +82,7 @@ PAYMENT_MODE=test
 
 ### **JavaScript Configuration**
 ```javascript
-// js/config.js for free tier
+// public/js/config.js for free tier
 window.API_CONFIG = {
   // Resend setup (free tier)
   RESEND_ENABLED: true,

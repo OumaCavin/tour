@@ -925,3 +925,6 @@
 
 # Local static build output
 /dist/
+
+# Local Wrangler state
+.wrangler/

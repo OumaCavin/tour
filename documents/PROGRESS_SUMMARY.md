@@ -67,14 +67,17 @@ committer identity. See `documents/COMMIT_HISTORY.md` for the full record.
 **Root Directory Structure** (Clean):
 ```
 /workspace/tour/
-├── index.html, about.html, destinations.html (website pages)
-├── nakuru.html, naivasha.html (destination pages)
-├── payment.html, confirmation.html (payment pages)
-├── contact.html, services.html (service pages)
-├── css/, js/, images/, imgs/ (assets)
-├── documents/ (documentation and developer tooling)
+├── public/ (the published website)
+│   ├── index.html, about.html, destinations.html (website pages)
+│   ├── nakuru.html, naivasha.html (destination pages)
+│   ├── payment.html, confirmation.html (payment pages)
+│   ├── contact.html, services.html (service pages)
+│   └── css/, js/, images/ (assets)
 ├── server.js, Dockerfile, docker-compose.yml (server config)
 ├── package.json, package-lock.json (dependency manifest and lockfile)
+├── build-site.js, verify-site.js (build and link check)
+├── wrangler.toml, vercel.json (deployment configuration)
+├── documents/ (documentation and developer tooling)
 └── .git/ (repository)
 ```
 

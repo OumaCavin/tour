@@ -268,41 +268,54 @@ docker-compose up -d
 
 ```
 tour/
-├── index.html              # Homepage
-├── about.html              # About page
-├── services.html           # Services page
-├── destinations.html       # Destinations listing
-├── contact.html            # Contact form
-├── payment.html            # Payment page
-├── confirmation.html       # Booking confirmation
-├── nakuru.html             # Lake Nakuru destination
-├── naivasha.html           # Lake Naivasha destination
-├── amboseli.html           # Amboseli destination
-├── masai-mara.html         # Masai Mara destination
-├── mount-kenya.html        # Mount Kenya destination
-├── tsavo.html              # Tsavo destination
-├── lamu.html               # Lamu destination
-├── css/
-│   └── style.css           # Main stylesheet
-├── js/
-│   ├── main.js             # Core JavaScript
-│   └── config.js           # Configuration
-├── images/                 # Website images
-├── imgs/                   # Additional images
+├── public/                 # The published website
+│   ├── index.html          # Homepage
+│   ├── about.html          # About page
+│   ├── services.html       # Services page
+│   ├── destinations.html   # Destinations listing
+│   ├── contact.html        # Contact form
+│   ├── payment.html        # Payment page
+│   ├── confirmation.html   # Booking confirmation
+│   ├── nakuru.html         # Lake Nakuru destination
+│   ├── naivasha.html       # Lake Naivasha destination
+│   ├── amboseli.html       # Amboseli destination
+│   ├── masai-mara.html     # Masai Mara destination
+│   ├── mount-kenya.html    # Mount Kenya destination
+│   ├── tsavo.html          # Tsavo destination
+│   ├── lamu.html           # Lamu destination
+│   ├── 404.html            # Custom 404 page
+│   ├── css/
+│   │   └── style.css       # Main stylesheet
+│   ├── js/
+│   │   ├── main.js         # Core JavaScript
+│   │   └── config.js       # Configuration
+│   ├── images/             # Website images
+│   ├── favicon.ico
+│   ├── .nojekyll           # GitHub Pages configuration
+│   └── .htaccess           # Apache configuration
+├── server.js               # Payment service, deployed to Railway
+├── package.json            # NPM dependencies
+├── package-lock.json       # Dependency lockfile
+├── build-site.js           # Assembles the published site
+├── verify-site.js          # Checks every link and image
+├── wrangler.toml           # Cloudflare Workers configuration
+├── vercel.json             # Vercel configuration
+├── Dockerfile              # Docker configuration
+├── docker-compose.yml      # Docker Compose configuration
+├── nginx.conf              # Reverse proxy configuration
+├── .env.example            # Environment variables template
+├── supabase-setup.sql      # Database schema
+├── supabase-migration-payment.sql
+├── database-setup.sql
 ├── documents/              # Documentation and guides
+│   ├── CLOUDFLARE_DEPLOYMENT.md
+│   ├── STRIPE_SETUP.md
+│   ├── COMMIT_HISTORY.md
 │   ├── README.md
 │   ├── DEPLOYMENT.md
 │   ├── RAILWAY_*.md
 │   └── MPESA_*.md
-├── server.js               # Node.js server
-├── package.json            # NPM dependencies
-├── Dockerfile              # Docker configuration
-├── docker-compose.yml       # Docker Compose configuration
-├── .env.example            # Environment variables template
-├── .nojekyll               # GitHub Pages configuration
-├── .htaccess               # Apache configuration
-├── 404.html                # Custom 404 page
-└── README.md                # This file
+└── README.md               # This file
 ```
 
 ---

@@ -36,7 +36,7 @@ const API_BASE = 'http://localhost:3000/api';
 const API_BASE = 'https://your-railway-url.railway.app/api';
 ```
 
-Replace in `payment.html`:
+Replace in `public/payment.html`:
 ```javascript
 // OLD
 const stripe = Stripe('pk_test_...');

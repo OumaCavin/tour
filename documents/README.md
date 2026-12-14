@@ -224,7 +224,7 @@ The contact forms require a Supabase backend. Your project is already configured
 ### 📁 File Structure
 ```
 kenya-tour-website/
-├── Frontend Files
+├── public/                     # The published website
 │   ├── index.html              # Homepage
 │   ├── about.html              # About page
 │   ├── services.html           # Services page

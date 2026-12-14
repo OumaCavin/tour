@@ -10,7 +10,7 @@
 
 ### 🗂️ **Code & Configuration Files:**
 - ✅ **kenya-tour-website/** - Complete website with M-PESA integration
-- ✅ **kenya-tour-website/js/config.js** - Updated with your Stripe test keys
+- ✅ **public/js/config.js** - Updated with your Stripe test keys
 - ✅ **kenya-tour-website/server.js** - Railway-ready backend with M-PESA support
 - ✅ **All environment variables** ready for Railway
 

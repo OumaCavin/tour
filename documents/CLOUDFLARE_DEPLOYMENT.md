@@ -100,8 +100,8 @@ file and the link check work the same way on both.
 
 ## What is published
 
-The build script assembles a clean folder with just the files a browser
-requests. The backend source, the documentation, the deployment configuration
+The published site lives in `public/`. The build script assembles a clean
+folder from it with just the files a browser requests. The backend source, the documentation, the deployment configuration
 and the image folders that nothing references stay out of the public site.
 
 | Published | Not published |
@@ -125,12 +125,12 @@ not exist. Run them locally before you push.
 
 The `_headers` file carries the response headers. The content security policy
 in it is generated during the build: the origin of the payment service is read
-from `js/config.js`, so the browser allows the pages to reach it. Until that
+from `public/js/config.js`, so the browser allows the pages to reach it. Until that
 origin is configured, any https endpoint is allowed for the API calls.
 
 ## Connecting the payment service
 
-The pages call the payment service at `BASE_URL` in `js/config.js`. Point it
+The pages call the payment service at `BASE_URL` in `public/js/config.js`. Point it
 at the Railway deployment:
 
 ```js
@@ -138,7 +138,7 @@ window.API_CONFIG.BASE_URL = 'https://<your-railway-domain>.railway.app';
 ```
 
 Every request goes through that value. The contact form in `js/main.js` and
-the quote, card and M-PESA requests in `payment.html` all read it. There are
+the quote, card and M-PESA requests in `public/payment.html` all read it. There are
 no relative `/api/` calls and no hardcoded API domains. The only
 `localhost` value is the development branch, which applies when the page
 itself is served from localhost.
@@ -182,9 +182,14 @@ npx wrangler deploy
 
 ## The GitHub Pages deployment
 
-The site files stay in the repository root, so GitHub Pages keeps working from
-the same branch. Nothing about the GitHub Pages setup is removed by this
-deployment.
+The site files live in the `public/` directory, so GitHub Pages is served by
+the workflow in `.github/workflows/pages.yml`. It runs the same build and the
+same link check, then publishes the result to the same address.
+
+**Set the publishing source once.** Repository Settings, Pages, Build and
+deployment, Source, then **GitHub Actions**. Until that is done the address
+serves the repository root, which no longer holds a homepage, and the site
+returns a 404.
 
 ## A note on the dependencies
 

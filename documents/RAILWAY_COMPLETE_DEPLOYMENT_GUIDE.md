@@ -184,7 +184,7 @@ git clone https://github.com/OumaCavin/tour.git
 cd tour
 
 # Update config.js with your Railway URL
-# Edit kenya-tour-website/js/config.js and change:
+# Edit public/js/config.js and change:
 # BASE_URL: 'https://your-project-name.railway.app'
 
 # Add and commit changes
