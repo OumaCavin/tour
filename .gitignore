@@ -922,3 +922,6 @@
 !**/database-setup.sql
 !**/supabase-setup.sql
 !**/supabase-migration-payment.sql
+
+# Local static build output
+/dist/

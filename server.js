@@ -62,10 +62,24 @@ let bookingCounter = 1000;
 const processedWebhookEvents = new Set();
 const MAX_TRACKED_WEBHOOK_EVENTS = 5000;
 
+// Allowed origins.
+// The deployment domains are added through the CORS_ORIGIN environment
+// variable, a comma separated list, so that a new domain does not need a
+// code change.
+const defaultCorsOrigins = [
+    'https://oumacavin.github.io',
+    'http://localhost:3000',
+    'http://localhost:3001'
+];
+
+const corsOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+    : defaultCorsOrigins;
+
 // Security middleware
 app.use(helmet());
 app.use(cors({
-    origin: ['https://oumacavin.github.io', 'http://localhost:3000', 'http://localhost:3001'],
+    origin: corsOrigins,
     credentials: true
 }));
 
