@@ -2,8 +2,11 @@
 -- Run these SQL commands in your Supabase SQL editor
 
 -- Create contact inquiries table
+-- The booking reference and the payment columns are written by the payment
+-- service. The unique booking_id index keeps one booking mapped to one enquiry.
 CREATE TABLE contact_inquiries (
     id SERIAL PRIMARY KEY,
+    booking_id VARCHAR(50) UNIQUE,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL,
@@ -11,10 +14,18 @@ CREATE TABLE contact_inquiries (
     subject VARCHAR(255) NOT NULL,
     destination VARCHAR(100),
     travel_dates TEXT,
+    preferred_date VARCHAR(100),
     group_size VARCHAR(20),
     budget VARCHAR(50),
+    package VARCHAR(255),
+    route VARCHAR(255),
     message TEXT NOT NULL,
     newsletter BOOLEAN DEFAULT false,
+    include_payment BOOLEAN DEFAULT false,
+    payment_status VARCHAR(50) DEFAULT 'pending',
+    payment_method VARCHAR(50),
+    amount_paid DECIMAL(10,2) DEFAULT 0,
+    payment_date TIMESTAMPTZ,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
