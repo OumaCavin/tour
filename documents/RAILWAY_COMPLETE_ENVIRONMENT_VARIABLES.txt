@@ -1,6 +1,20 @@
 # Kenya Safari Tours - Complete Railway Environment Variables
 # Copy and paste these values into Railway Dashboard → Settings → Environment Variables
 
+# ----------------------------------------------------------------------------
+# SECURITY NOTE
+# The values in this file are placeholders. Fill in the real values from the
+# dashboard of each provider before deploying:
+#   STRIPE_SECRET_KEY      Stripe  -> Developers -> API keys -> Secret key
+#   STRIPE_WEBHOOK_SECRET  Stripe  -> Developers -> Webhooks -> Signing secret
+#   RESEND_API_KEY         Resend  -> API keys -> Sending access
+#   SUPABASE_URL           Supabase -> Project settings -> API
+#   SUPABASE_SERVICE_KEY   Supabase -> Project settings -> API -> service_role
+#   DATABASE_PASSWORD      Supabase -> Project settings -> Database
+#   MPESA_*                Safaricom -> Daraja portal -> your app
+# Never commit a filled in copy of this file. See documents/STRIPE_SETUP.md.
+# ----------------------------------------------------------------------------
+
 # ============================================================================
 # SERVER CONFIGURATION
 # ============================================================================
