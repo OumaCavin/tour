@@ -1,6 +1,8 @@
 # Kenya Safari Tours Website
 
-![Kenya Safari Tours Banner](https://raw.githubusercontent.com/OumaCavin/tour/master/images/kenya-highlights.jpg)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/OumaCavin/tour/master/public/images/kenya-highlights.jpg" alt="Kenya Safari Tours - Premium Travel Experiences in Kenya" width="100%">
+</p>
 
 <!-- Technology Badges -->
 <div align="center">
@@ -13,7 +15,8 @@
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-626CD9?style=for-the-badge&logo=stripe&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=for-the-badge&logo=github&logoColor=white)
 
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
@@ -24,8 +27,26 @@
 
 ---
 
+## Live Deployments
+
+The site is published from this repository to three hosts. Every one of them
+builds from the same source, so they never drift apart.
+
+| Host | Address |
+| --- | --- |
+| GitHub Pages | https://oumacavin.github.io/tour/ |
+| Vercel | https://tour-kappa-lac.vercel.app/ |
+| Cloudflare Workers | https://kenya-safari-tours.cavin-otieno012.workers.dev/ |
+
+The payment service runs on Railway and is reached from the browser at the
+address set in `public/js/config.js`. See `documents/CLOUDFLARE_DEPLOYMENT.md`
+and `documents/VERCEL_DEPLOYMENT.md` for how each host is built and deployed.
+
+---
+
 ## Table of Contents
 
+- [Live Deployments](#live-deployments)
 - [About The Project](#about-the-project)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
@@ -204,16 +225,20 @@ Before you begin, ensure you have the following installed on your local machine:
 
 ## Deployment
 
-### GitHub Pages (Frontend Only)
+### Frontend deployments
 
-The website is deployed to GitHub Pages for free static hosting:
+The website is published to three hosts, all built from this repository:
 
-**URL**: https://oumacavin.github.io/tour/
+| Host | Address |
+| --- | --- |
+| GitHub Pages | https://oumacavin.github.io/tour/ |
+| Vercel | https://tour-kappa-lac.vercel.app/ |
+| Cloudflare Workers | https://kenya-safari-tours.cavin-otieno012.workers.dev/ |
 
 To deploy updates:
 
 1. Push your changes to the `master` branch
-2. GitHub Pages will automatically rebuild and deploy
+2. Every host rebuilds and deploys on its own
 
 **Note**: Backend features (forms, payments) require a separate backend deployment.
 
@@ -392,7 +417,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - Safari images and content courtesy of Kenya Tourism Board
 - Icons and badges provided by [Shields.io](https://shields.io)
-- Hosting powered by [GitHub Pages](https://pages.github.com)
+- Frontend hosting powered by [GitHub Pages](https://pages.github.com), [Vercel](https://vercel.com) and [Cloudflare Workers](https://workers.cloudflare.com)
 - Backend deployment powered by [Railway](https://railway.app)
 
 ---
